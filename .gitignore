@@ -2,3 +2,4 @@ build/
 chip8
 *.o
 *.out
+.*.swp
