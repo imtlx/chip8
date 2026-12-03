@@ -120,7 +120,7 @@ void Chip8::execute(std::uint16_t opcode) {
 		v_[x] = static_cast<std::uint8_t>(v_[x] + nn);
 		break;
 
-	case 0x8000:
+	case 0x8000: {
 		const std::uint8_t vx = v_[x];
 		const std::uint8_t vy = v_[y];
 
@@ -132,13 +132,14 @@ void Chip8::execute(std::uint16_t opcode) {
 		case 0x1: result = vx | vy; flag = 0; break;
 		case 0x2: result = vx & vy; flag = 0; break;
 		case 0x3: result = vx ^ vy; flag = 0; break;
-		case 0x4:
+		case 0x4: {
 			const std::uint16_t sum =
-				static_cast<std::uint16_t(vx)> +
-				static_cast<std::uint16_t(vy)>;
+				static_cast<std::uint16_t>(vx) +
+				static_cast<std::uint16_t>(vy);
 			result = static_cast<std::uint8_t>(sum & 0xFF);
 			flag = (sum > 0xFF) ? 1 : 0;
 			break;
+		}
 		case 0x5:
 			result = static_cast<std::uint8_t>(vx - vy);
 			flag = (vx >= vy) ? 1 : 0;
@@ -164,6 +165,7 @@ void Chip8::execute(std::uint16_t opcode) {
 			n == 0x7 || n == 0xE)
 			v_[0xF] = flag;
 		break;
+	}
 
 	case 0x9000:
 		if (n != 0) throw std::runtime_error("Invalid 9XYN opcode");
@@ -176,12 +178,13 @@ void Chip8::execute(std::uint16_t opcode) {
 		pc_ = static_cast<std::uint16_t>(nnn + v_[0]);
 		break;
 
-	case 0xC000:
+	case 0xC000: {
 		std::uniform_int_distribution<unsigned> dist(0, 255);
 		v_[x] = static_cast<uint8_t>(dist(rng_)) & nn;
 		break;
+	}
 
-	case 0xD000:
+	case 0xD000: {
 		const std::uint8_t px = v_[x] % SCREEN_WIDTH;
 		const std::uint8_t py = v_[y] % SCREEN_HEIGHT;
 
@@ -207,6 +210,7 @@ void Chip8::execute(std::uint16_t opcode) {
 
 		drawFlag_ = true;
 		break;
+	}
 
 	case 0xE000:
 		switch (nn) {
@@ -279,6 +283,23 @@ void Chip8::updateTimers() {
 void Chip8::setKey(std::uint8_t key, bool pressed) {
 	if (key >= 16) return;
 	keypad_[key] = pressed;
+}
+
+void Chip8::checkMemory(
+	std::uint32_t address,
+	std::size_t length
+) const {
+	if (address >= MEMORY_SIZE ||
+		length > MEMORY_SIZE - address) {
+		throw std::runtime_error(
+			"Memory access out of bounds"
+		);
+	}
+}
+
+std::uint8_t Chip8::fetchByte(std::uint16_t address) const {
+	checkMemory(address);
+	return memory_[address];
 }
 
 const Chip8::Display& Chip8::getDisplay() const noexcept { return display_; }
