@@ -3,6 +3,8 @@
 #include <stdexcept>
 #include <algorithm>
 #include <fstream>
+#include <iostream>
+#include <iomanip>
 
 namespace chip8 {
 
@@ -23,6 +25,7 @@ void Chip8::reset() {
 	sp_ = 0;
 	delayTimer_ = 0;
 	soundTimer_ = 0;
+	cycles_ = 0;
 	drawFlag_ = false;
 	quit_ = false;
 
@@ -73,6 +76,7 @@ void Chip8::cycle() {
 
 	pc_ += 2;
 	execute(opcode);
+	++cycles_;
 }
 
 void Chip8::execute(std::uint16_t opcode) {
@@ -273,6 +277,40 @@ void Chip8::execute(std::uint16_t opcode) {
 
 	default: throw std::runtime_error("Unknown CHIP-8 opcode");
 	}
+}
+
+void Chip8::dumpState() const {
+	std::uint16_t nextOpcode = 0;
+
+	if (pc_ < MEMORY_SIZE - 1) {
+		nextOpcode =
+			(static_cast<std::uint16_t>(memory_[pc_]) << 8) |
+			memory_[pc_ + 1];
+	}
+
+	std::cout
+		<< "\n=== CHIP-8 STATE ===\n"
+		<< "Cycles: " << cycles_
+		<< " | PC: 0x" << std::hex << pc_
+		<< " | Next: 0x" << nextOpcode
+		<< " | I: 0x" << i_
+		<< std::dec
+		<< " | SP: " << static_cast<int>(sp_)
+		<< " | DT: " << static_cast<int>(delayTimer_)
+		<< " | ST: " << static_cast<int>(soundTimer_)
+		<< '\n';
+
+	for (int j = 0; j < 16; ++j) {
+		std::cout
+			<< "V" << std::hex << j << ":"
+			<< std::setw(2) << std::setfill('0')
+			<< static_cast<int>(v_[j]) << "  ";
+
+		if (j == 7 || j == 15)
+			std::cout << '\n';
+	}
+
+	std::cout << std::dec;
 }
 
 void Chip8::updateTimers() {

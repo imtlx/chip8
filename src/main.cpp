@@ -23,7 +23,7 @@ int main(int argc, char* argv[]) {
 
 		chip8::Display display({255,255,255}, {0,0,0});
 		chip8::Audio audio;
-		chip8::Frontend frontend(emulator, display, audio);
+		chip8::Frontend frontend(emulator, display, audio, true);
 		frontend.run();
 	} catch (const std::exception& e) {
 		std::cerr << "Error: " << e.what() << '\n';

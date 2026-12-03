@@ -31,6 +31,7 @@ public:
 	void cycle();
 	void updateTimers();
 	void setKey(std::uint8_t key, bool pressed);
+	void dumpState() const;
 
 	const Display& getDisplay() const noexcept;
 	bool shouldDraw() const noexcept;
@@ -50,6 +51,7 @@ private:
 	std::uint8_t sp_ = 0;
 	std::uint8_t delayTimer_ = 0;
 	std::uint8_t soundTimer_ = 0;
+	std::uint64_t cycles_ = 0;
 
 	bool drawFlag_ = false;
 	bool quit_ = false;

@@ -11,16 +11,18 @@ namespace chip8 {
 
 class Frontend {
 public:
-	Frontend(Chip8& emulator, Display& display, Audio& audio);
+	Frontend(Chip8& emulator, Display& display, Audio& audio, bool startPaused_);
 	void run();
 private:
 	Chip8& emulator_;
 	Display& display_;
 	Audio& audio_;
 	bool running_ = true;
+	bool paused_ = false;
 
 	void handleEvents();
 	void executeFrame();
+	void executeStep();
 
 	static int mapKey(SDL_Scancode key);
 };

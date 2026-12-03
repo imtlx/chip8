@@ -10,10 +10,11 @@ constexpr double FRAME_TIME = 1000. / 60.;
 constexpr int CYCLES_PER_FRAME = 15;
 }
 
-Frontend::Frontend(Chip8& emulator, Display& display, Audio& audio)
+Frontend::Frontend(Chip8& emulator, Display& display, Audio& audio, bool startPaused)
 	: emulator_(emulator),
 	display_(display),
-	audio_(audio) {
+	audio_(audio),
+	paused_(startPaused) {
 }
 
 int Frontend::mapKey(SDL_Scancode key) {
@@ -68,6 +69,35 @@ void Frontend::handleEvents() {
 				pressed
 			);
 		}
+
+		if (!pressed) continue;
+		switch (event.key.keysym.sym) {
+		case SDLK_F1:
+			paused_ = !paused_;
+			std::cout << (paused_ ? "[PAUSED]\n" : "[RESUMED]\n");
+			break;
+		case SDLK_F2:
+			if (paused_) executeStep();
+			break;
+		case SDLK_F3:
+			emulator_.dumpState();
+			break;
+		}
+	}
+}
+
+void Frontend::executeStep() {
+	try {
+		emulator_.clearDrawFlag();
+		emulator_.cycle();
+		emulator_.dumpState();
+
+		display_.render(emulator_.getDisplay());
+
+	} catch (const std::exception& e) {
+		std::cerr << "Emulation error: "
+				  << e.what() << '\n';
+		running_ = false;
 	}
 }
 
@@ -92,6 +122,11 @@ void Frontend::executeFrame() {
 }
 
 void Frontend::run() {
+	if (paused_) {
+		std::cout << "[STARTED PAUSED]\n";
+		emulator_.dumpState();
+	}
+
 	double lastFrame = static_cast<double>(SDL_GetTicks());
 
 	while (running_ && !emulator_.shouldQuit()) {
@@ -101,7 +136,7 @@ void Frontend::run() {
 
 		if (now - lastFrame >= FRAME_TIME) {
 			lastFrame = now;
-			executeFrame();
+			if (!paused_) executeFrame();
 			display_.render(emulator_.getDisplay());
 		}
 
@@ -111,3 +146,4 @@ void Frontend::run() {
 }
 
 } //namespace chip8
+
