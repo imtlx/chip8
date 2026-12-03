@@ -15,12 +15,12 @@ struct Color {
 	std::uint8_t r = 0;
 	std::uint8_t g = 0;
 	std::uint8_t b = 0;
-}
+};
 
 class Display {
 public:
 	using PixelBuffer = std::array<std::uint8_t, SCREEN_WIDTH * SCREEN_HEIGHT>;
-	Display(Color fg = {255, 255, 255}, Color bg = {0, 0, 0};
+	Display(Color fg = {255, 255, 255}, Color bg = {0, 0, 0});
 	~Display() = default;
 
 	Display(const Display&) = delete;
@@ -50,7 +50,7 @@ private:
 
 	Color fg_;
 	Color bg_;
-}
+};
 
 } // namespace chip8
 
