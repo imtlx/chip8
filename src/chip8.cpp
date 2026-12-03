@@ -208,7 +208,66 @@ void Chip8::execute(std::uint16_t opcode) {
 		drawFlag_ = true;
 		break;
 
-	default: throw std::runtime_error("Unknown CHIP-8 opcode.");
+	case 0xE000:
+		switch (nn) {
+		case 0x9E:
+			if (keypad_[v_[x] & 0x0F]) pc_ += 2;
+			break;
+		case 0xA1:
+			if (!keypad_[v_[x] & 0x0F]) pc_ += 2;
+			break;
+		default: throw std::runtime_error("Invalid EXNN opcode");
+		}
+		break;
+
+	case 0xF000:
+		switch (nn) {
+		case 0x07: v_[x] = delayTimer_; break;
+		case 0x0A:
+			if (!waitingForKey_) {
+				waitingForKey_ = true;
+				waitKey_ = -1;
+				pc_ -= 2;
+			}
+			else if (waitKey_ == -1)
+				pc_ -= 2;
+			else if (keypad_[waitKey_])
+				pc_ -= 2;
+			else {
+				v_[x] = static_cast<std::uint8_t>(waitKey_);
+				waitKey_ = -1;
+				waitingForKey_ = false;
+			}
+			break;
+
+		case 0x15: delayTimer_ = v_[x]; break;
+		case 0x18: soundTimer_ = v_[x]; break;
+		case 0x1E: i_ = static_cast<std::uint16_t>(i_ + v_[x]); break;
+		case 0x29: i_ = FONT_ADDRESS + (v_[x] & 0x0F) * 5; break;
+		case 0x33:
+			checkMemory(i_, 3);
+			memory_[i_] = v_[x] / 100;
+			memory_[i_ + 1] = (v_[x] / 10) % 10;
+			memory_[i_ + 2] = v_[x] % 10;
+			break;
+		case 0x55:
+			checkMemory(i_, x + 1);
+			for (std::uint8_t j = 0; j <= x; ++j)
+				memory_[i_ + j] = v_[j];
+			i_ += x + 1;
+			break;
+		case 0x65:
+			checkMemory(i_, x + 1);
+			for (std::uint8_t j = 0; j <= x; ++j)
+				v_[j] = memory_[i_ + j];
+			i_ += x + 1;
+			break;
+
+		default: throw std::runtime_error("Invalid FXNN opcode");
+		}
+		break;
+
+	default: throw std::runtime_error("Unknown CHIP-8 opcode");
 	}
 }
 
