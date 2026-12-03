@@ -85,6 +85,10 @@ void Chip8::execute(std::uint16_t opcode) {
 	switch (opcode & 0xF000) {
 	case 0x0000:
 		switch (opcode) {
+		case 0x00E0:
+			display_.fill(0);
+			drawFlag_ = true;
+			break;
 		case 0x00EE:
 			if (sp_ == 0) throw std::runtime_error("Stack underflow");
 			pc_ = stack_[--sp_];
@@ -175,6 +179,33 @@ void Chip8::execute(std::uint16_t opcode) {
 	case 0xC000:
 		std::uniform_int_distribution<unsigned> dist(0, 255);
 		v_[x] = static_cast<uint8_t>(dist(rng_)) & nn;
+		break;
+
+	case 0xD000:
+		const std::uint8_t px = v_[x] % SCREEN_WIDTH;
+		const std::uint8_t py = v_[y] % SCREEN_HEIGHT;
+
+		v_[0xF] = 0;
+
+		checkMemory(i_, n);
+
+		for (std::uint8_t row = 0; row < n; ++row) {
+			const std::uint8_t sprite = memory_[i_ + row];
+			for (std::uint8_t col = 0; col < 8; ++col) {
+				if (!(sprite & (0x80 >> col))) continue;
+				const std::size_t screenX = px + col;
+				const std::size_t screenY = py + row;
+				if (screenX >= SCREEN_WIDTH ||
+					screenY >= SCREEN_HEIGHT) {
+					continue;
+				}
+				const std::size_t index = screenY * SCREEN_WIDTH + screenX;
+				if (display_[index]) v_[0xF] = 1;
+				display_[index] ^= 1;
+			}
+		}
+
+		drawFlag_ = true;
 		break;
 
 	default: throw std::runtime_error("Unknown CHIP-8 opcode.");
