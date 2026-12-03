@@ -83,6 +83,38 @@ void Chip8::execute(std::uint16_t opcode) {
 	const std::uint16_t nnn = opcode & 0x0FFF;
 
 	switch (opcode & 0xF000) {
+	case 0x0000:
+		switch (opcode) {
+		case 0x00EE:
+			if (sp_ == 0) throw std::runtime_error("Stack underflow");
+			pc_ = stack_[--sp_];
+			break;
+		default: throw std::runtime_error("Unsupported instruction");
+		}
+		break;
+
+	case 0x1000: pc_ = nnn; break;
+
+	case 0x2000:
+		if (sp_ >= STACK_SIZE) throw std::runtime_error("Stack overflow");
+		stack_[sp_++] = pc_;
+		pc_ = nnn;
+		break;
+
+	case 0x3000: if (v_[x] == nn) pc_ += 2; break;
+
+	case 0x4000: if (v_[x] != nn) pc_ += 2; break;
+
+	case 0x5000:
+		if (n != 0) throw std::runtime_error("Invalid 5XYN opcode.");
+		if (v_[x] == v_[y]) pc_ += 2;
+		break;
+
+	case 0x9000:
+		if (n != 0) throw std::runtime_error("Invalid 9XYN opcode.");
+		if (v_[x] != v_[y]) pc_ += 2;
+		break;
+
 	default: throw std::runtime_error("Unknown CHIP-8 opcode.");
 	}
 }
