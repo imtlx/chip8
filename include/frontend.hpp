@@ -3,6 +3,7 @@
 
 #include "chip8.hpp"
 #include "display.hpp"
+#include "audio.hpp"
 
 #include <SDL2/SDL.h>
 
@@ -10,11 +11,12 @@ namespace chip8 {
 
 class Frontend {
 public:
-	Frontend(Chip8& emulator, Display& display);
+	Frontend(Chip8& emulator, Display& display, Audio& audio);
 	void run();
 private:
 	Chip8& emulator_;
 	Display& display_;
+	Audio& audio_;
 	bool running_ = true;
 
 	void handleEvents();

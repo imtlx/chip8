@@ -1,5 +1,6 @@
 #include "chip8.hpp"
 #include "display.hpp"
+#include "audio.hpp"
 #include "frontend.hpp"
 
 #include <SDL2/SDL.h>
@@ -11,7 +12,7 @@ int main(int argc, char* argv[]) {
 		std::cerr << "Usage: " << argv[0] << " <rom.ch8>\n";
 		return 2;
 	}
-	if (SDL_Init(SDL_INIT_VIDEO) < 0) {
+	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) < 0) {
 		std::cerr << "SDL_Init failed: " << SDL_GetError() << '\n';
 		return 1;
 	}
@@ -21,7 +22,8 @@ int main(int argc, char* argv[]) {
 		emulator.loadRom(argv[1]);
 
 		chip8::Display display({255,255,255}, {0,0,0});
-		chip8::Frontend frontend(emulator, display);
+		chip8::Audio audio;
+		chip8::Frontend frontend(emulator, display, audio);
 		frontend.run();
 	} catch (const std::exception& e) {
 		std::cerr << "Error: " << e.what() << '\n';

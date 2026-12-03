@@ -10,9 +10,10 @@ constexpr double FRAME_TIME = 1000. / 60.;
 constexpr int CYCLES_PER_FRAME = 15;
 }
 
-Frontend::Frontend(Chip8& emulator, Display& display)
+Frontend::Frontend(Chip8& emulator, Display& display, Audio& audio)
 	: emulator_(emulator),
-	display_(display) {
+	display_(display),
+	audio_(audio) {
 }
 
 int Frontend::mapKey(SDL_Scancode key) {
@@ -83,6 +84,7 @@ void Frontend::executeFrame() {
 		}
 
 		emulator_.updateTimers();
+		audio_.setActive(emulator_.getSoundTimer() > 0);
 	} catch (const std::exception& e) {
 		std::cerr << "Emulation error: " << e.what() << '\n';
 		running_ = false;
@@ -105,6 +107,7 @@ void Frontend::run() {
 
 		SDL_Delay(1);
 	}
+	audio_.setActive(false);
 }
 
 } //namespace chip8
