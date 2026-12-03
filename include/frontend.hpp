@@ -10,7 +10,7 @@ namespace chip8 {
 
 class Frontend {
 public:
-	Frontend(Chip8& emulator, Display& display)
+	Frontend(Chip8& emulator, Display& display);
 	void run();
 private:
 	Chip8& emulator_;
