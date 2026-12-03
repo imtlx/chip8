@@ -1,29 +1,28 @@
+#include "chip8.hpp"
 #include "display.hpp"
+#include "frontend.hpp"
 
 #include <SDL2/SDL.h>
 #include <exception>
 #include <iostream>
 
-int main() {
+int main(int argc, char* argv[]) {
+	if (argc < 2) {
+		std::cerr << "Usage: " << argv[0] << " <rom.ch8>\n";
+		return 2;
+	}
 	if (SDL_Init(SDL_INIT_VIDEO) < 0) {
 		std::cerr << "SDL_Init failed: " << SDL_GetError() << '\n';
 		return 1;
 	}
 
 	try {
-		chip8::Display display;
-		display.clear();
+		chip8::Chip8 emulator;
+		emulator.loadRom(argv[1]);
 
-		bool running = true;
-		SDL_Event event;
-		while (running) {
-			while (SDL_PollEvent(&event)) {
-				if (event.type == SDL_QUIT) {
-					running = false;
-				}
-			}
-			SDL_Delay(16);
-		}
+		chip8::Display display({255,255,255}, {0,0,0});
+		chip8::Frontend frontend(emulator, display);
+		frontend.run();
 	} catch (const std::exception& e) {
 		std::cerr << "Error: " << e.what() << '\n';
 		SDL_Quit();
