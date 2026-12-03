@@ -30,7 +30,7 @@ void Chip8::reset() {
 		FONTSET.begin(),
 		FONTSET.end(),
 		memory_.begin() + FONT_ADDRESS
-	)
+	);
 }
 
 void Chip8::loadRom(const std::string& filename) {
@@ -43,13 +43,13 @@ void Chip8::loadRom(const std::string& filename) {
 	}
 
 	file.seekg(0, std::ios::end);
-	count auto size = file.tellg();
+	const auto size = file.tellg();
 
 	if (size <= 0 ||
-		static_cast<std::uint64_t>(size) > ROM_MAX_SIZE {
+		static_cast<std::uint64_t>(size) > ROM_MAX_SIZE) {
 		throw std::runtime_error(
 			"Invalid ROM size. Maximum size is 3584 bytes"
-		)
+		);
 	}
 
 	file.seekg(0, std::ios::beg);
@@ -75,9 +75,16 @@ void Chip8::cycle() {
 	execute(opcode);
 }
 
-void CHip8::execute(std::uint16_t opcode) {
-	if (opcode == 0x0000) return;
-	throw std::runtime_error("Opcode execution not implemented yet");
+void Chip8::execute(std::uint16_t opcode) {
+	const std::uint8_t x = (opcode >> 8) & 0x0F;
+	const std::uint8_t y = (opcode >> 4) & 0x0F;
+	const std::uint8_t n = opcode & 0x0F;
+	const std::uint8_t nn = opcode & 0xFF;
+	const std::uint16_t nnn = opcode & 0x0FFF;
+
+	switch (opcode & 0xF000) {
+	default: throw std::runtime_error("Unknown CHIP-8 opcode.");
+	}
 }
 
 void Chip8::updateTimers() {
