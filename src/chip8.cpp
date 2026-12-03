@@ -1,0 +1,67 @@
+#include "chip8.hpp"
+
+#include <stdexcept>
+#include <algorithm>
+
+namespace chip8 {
+
+Chip8::Chip8()
+	: rng_(std::random_device{}()) {
+	reset();
+}
+
+void Chip8::reset() {
+	memory_.fill(0);
+	v_.fill(0);
+	stack_.fill(0);
+	keypad_.fill(false);
+	display_.fill(0);
+
+	i_ = 0;
+	pc_ = START_ADDRESS;
+	sp_ = 0;
+	delayTimer_ = 0;
+	soundTimer_ = 0;
+	drawFlag_ = false;
+	quit_ = false;
+
+	std::copy(
+		FONTSET.begin(),
+		FONTSET.end(),
+		memory_.begin() + FONT_ADDRESS
+	)
+}
+
+void Chip8::cycle() {
+	if (quit_) return;
+
+	const std::uint16_t opcode =
+		(static_cast<std::uint16_t>(memory_[pc_]) << 8) |
+		memory_[pc_ + 1];
+
+	pc_ += 2;
+	execute(opcode);
+}
+
+void CHip8::execute(std::uint16_t opcode) {
+	if (opcode == 0x0000) return;
+	throw std::runtime_error("Opcode execution not implemented yet");
+}
+
+void Chip8::updateTimers() {
+	if (delayTimer_ > 0) --delayTimer_;
+	if (soundTimer_ > 0) --soundTimer_;
+}
+
+void Chip8::setKey(std::uint8_t key, bool pressed) {
+	if (key >= 16) return;
+	keypad_[key] = pressed;
+}
+
+const Chip8::Display& Chip8::getDisplay() const noexcept { return display_; }
+bool Chip8::shouldDraw() const noexcept { return drawFlag_; }
+void Chip8::clearDrawFlag() noexcept { drawFlag_ = false; }
+std::uint8_t Chip8::getSoundTimer() const noexcept { return soundTimer_; }
+bool Chip8::shouldQuit() const noexcept { return quit_; }
+
+} // namespace chip8
