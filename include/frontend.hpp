@@ -25,3 +25,4 @@ private:
 
 } //namespace chip8
 
+#endif // FRONTEND_HPP
