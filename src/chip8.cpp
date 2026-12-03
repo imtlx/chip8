@@ -110,9 +110,71 @@ void Chip8::execute(std::uint16_t opcode) {
 		if (v_[x] == v_[y]) pc_ += 2;
 		break;
 
+	case 0x6000: v_[x] = nn; break;
+
+	case 0x7000:
+		v_[x] = static_cast<std::uint8_t>(v_[x] + nn);
+		break;
+
+	case 0x8000:
+		const std::uint8_t vx = v_[x];
+		const std::uint8_t vy = v_[y];
+
+		std::uint8_t result = 0;
+		std::uint8_t flag = 0;
+
+		switch (n) {
+		case 0x0: result = vy; break;
+		case 0x1: result = vx | vy; flag = 0; break;
+		case 0x2: result = vx & vy; flag = 0; break;
+		case 0x3: result = vx ^ vy; flag = 0; break;
+		case 0x4:
+			const std::uint16_t sum =
+				static_cast<std::uint16_t(vx)> +
+				static_cast<std::uint16_t(vy)>;
+			result = static_cast<std::uint8_t>(sum & 0xFF);
+			flag = (sum > 0xFF) ? 1 : 0;
+			break;
+		case 0x5:
+			result = static_cast<std::uint8_t>(vx - vy);
+			flag = (vx >= vy) ? 1 : 0;
+			break;
+		case 0x6:
+			result = vy >> 1;
+			flag = vy & 0x01;
+			break;
+		case 0x7:
+			result = static_cast<std::uint8_t>(vy - vx);
+			flag = (vy >= vx) ? 1 : 0;
+			break;
+		case 0xE:
+			result = static_cast<std::uint8_t>(vy << 1);
+			flag = (vy >> 7) & 0x01;
+			break;
+		default:
+			throw std::runtime_error("Invalid 8XYN opcode");
+		}
+		v_[x] = result;
+		if (n == 0x1 || n == 0x2 || n == 0x3 ||
+			n == 0x4 || n == 0x5 || n == 0x6 ||
+			n == 0x7 || n == 0xE)
+			v_[0xF] = flag;
+		break;
+
 	case 0x9000:
-		if (n != 0) throw std::runtime_error("Invalid 9XYN opcode.");
+		if (n != 0) throw std::runtime_error("Invalid 9XYN opcode");
 		if (v_[x] != v_[y]) pc_ += 2;
+		break;
+
+	case 0xA000: i_ = nnn; break;
+
+	case 0xB000:
+		pc_ = static_cast<std::uint16_t>(nnn + v_[0]);
+		break;
+
+	case 0xC000:
+		std::uniform_int_distribution<unsigned> dist(0, 255);
+		v_[x] = static_cast<uint8_t>(dist(rng_)) & nn;
 		break;
 
 	default: throw std::runtime_error("Unknown CHIP-8 opcode.");
