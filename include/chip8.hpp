@@ -54,9 +54,15 @@ private:
 	bool drawFlag_ = false;
 	bool quit_ = false;
 
+	bool waitingForKey_ = false;
+	int waitKey_ = -1;
+
 	std::mt19937 rng_;
 
 	void execute(std::uint16_t opcode);
+
+	void checkMemory(std::uint32_t address, std::size_t length = 1) const;
+	std::uint8_t fetchByte(std::uint16_t address) const;
 
 	static constexpr std::array<std::uint8_t, 80> FONTSET = {
 		0xF0, 0x90, 0x90, 0x90, 0xF0,

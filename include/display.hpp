@@ -1,15 +1,14 @@
 #ifndef DISPLAY_HPP
 #define DISPLAY_HPP
 
+#include "chip8.hpp"
+
 #include <SDL2/SDL.h>
 #include <array>
 #include <cstdint>
 #include <memory>
 
 namespace chip8 {
-
-constexpr std::size_t SCREEN_WIDTH = 64;
-constexpr std::size_t SCREEN_HEIGHT = 32;
 
 struct Color {
 	std::uint8_t r = 0;
