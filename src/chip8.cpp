@@ -237,14 +237,22 @@ void Chip8::execute(std::uint16_t opcode) {
 				waitKey_ = -1;
 				pc_ -= 2;
 			}
-			else if (waitKey_ == -1)
+			else if (waitKey_ == -1) {
+				for (int k = 0; k < 16; ++k) {
+					if (keypad_[k]) {
+						waitKey_ = k;
+						break;
+					}
+				}
 				pc_ -= 2;
-			else if (keypad_[waitKey_])
-				pc_ -= 2;
+			}
 			else {
-				v_[x] = static_cast<std::uint8_t>(waitKey_);
-				waitKey_ = -1;
-				waitingForKey_ = false;
+				if (!keypad_[waitKey_]) {
+					v_[x] = static_cast<std::uint8_t>(waitKey_);
+					waitKey_ = -1;
+					waitingForKey_ = false;
+				}
+				else pc_ -= 2;
 			}
 			break;
 
