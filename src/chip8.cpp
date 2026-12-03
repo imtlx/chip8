@@ -2,6 +2,7 @@
 
 #include <stdexcept>
 #include <algorithm>
+#include <fstream>
 
 namespace chip8 {
 
@@ -30,6 +31,37 @@ void Chip8::reset() {
 		FONTSET.end(),
 		memory_.begin() + FONT_ADDRESS
 	)
+}
+
+void Chip8::loadRom(const std::string& filename) {
+	std::ifstream file(filename, std::ios::binary);
+
+	if (!file) {
+		throw std::runtime_error(
+			"Cannot open ROM: " + filename
+		);
+	}
+
+	file.seekg(0, std::ios::end);
+	count auto size = file.tellg();
+
+	if (size <= 0 ||
+		static_cast<std::uint64_t>(size) > ROM_MAX_SIZE {
+		throw std::runtime_error(
+			"Invalid ROM size. Maximum size is 3584 bytes"
+		)
+	}
+
+	file.seekg(0, std::ios::beg);
+	reset();
+
+	file.read(
+		reinterpret_cast<char*>(memory_.data() + START_ADDRESS),
+		static_cast<std::streamsize>(size)
+	);
+
+	if (!file || file.gcount() != size)
+		throw std::runtime_error("Failed to read ROM");
 }
 
 void Chip8::cycle() {

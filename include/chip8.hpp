@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <random>
+#include <string>
 
 namespace chip8 {
 
@@ -13,6 +14,7 @@ constexpr std::size_t SCREEN_HEIGHT = 32;
 constexpr std::size_t STACK_SIZE = 16;
 constexpr std::uint16_t START_ADDRESS = 0x200;
 constexpr std::uint16_t FONT_ADDRESS = 0x050;
+constexpr std::size_t ROM_MAX_SIZE = MEMORY_SIZE - START_ADDRESS;
 
 class Chip8 {
 public:
@@ -25,6 +27,7 @@ public:
 	Chip8();
 
 	void reset();
+	void loadRom(const std::string& filename);
 	void cycle();
 	void updateTimers();
 	void setKey(std::uint8_t key, bool pressed);
