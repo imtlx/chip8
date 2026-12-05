@@ -2,6 +2,7 @@
 
 #include <exception>
 #include <iostream>
+#include <algorithm>
 
 namespace chip8 {
 
@@ -92,6 +93,11 @@ void Frontend::executeStep() {
 		emulator_.cycle();
 		emulator_.dumpState();
 
+		if (emulator_.shouldDraw()) {
+			display_.render(emulator_.getDisplay());
+			emulator_.clearDrawFlag();
+		}
+
 		display_.render(emulator_.getDisplay());
 
 	} catch (const std::exception& e) {
@@ -115,6 +121,7 @@ void Frontend::executeFrame() {
 
 		emulator_.updateTimers();
 		audio_.setActive(emulator_.getSoundTimer() > 0);
+
 	} catch (const std::exception& e) {
 		std::cerr << "Emulation error: " << e.what() << '\n';
 		running_ = false;
@@ -127,21 +134,32 @@ void Frontend::run() {
 		emulator_.dumpState();
 	}
 
-	double lastFrame = static_cast<double>(SDL_GetTicks());
+	double lastTime = SDL_GetTicks();
+	double accumulator = 0.0;
 
 	while (running_ && !emulator_.shouldQuit()) {
 		handleEvents();
 
-		const double now = static_cast<double>(SDL_GetTicks());
+		const double now = SDL_GetTicks();
+		const double delta = std::min(now - lastTime, 250.);
+		lastTime = now;
 
-		if (now - lastFrame >= FRAME_TIME) {
-			lastFrame = now;
-			if (!paused_) executeFrame();
-			display_.render(emulator_.getDisplay());
+		if (!paused_) {
+			accumulator += delta;
+
+			while (accumulator >= FRAME_TIME) {
+				executeFrame();
+				accumulator -= FRAME_TIME;
+
+				if (!running_)
+					break;
+			}
 		}
 
+		display_.render(emulator_.getDisplay());
 		SDL_Delay(1);
 	}
+
 	audio_.setActive(false);
 }
 
