@@ -61,12 +61,14 @@ void Chip8::loadRom(const std::string& filename) {
 	file.seekg(0, std::ios::beg);
 	reset();
 
+	const auto bytesToRead = static_cast<std::streamsize>(size);
+
 	file.read(
 		reinterpret_cast<char*>(memory_.data() + START_ADDRESS),
-		static_cast<std::streamsize>(size)
+		bytesToRead
 	);
 
-	if (!file || file.gcount() != size)
+	if (file.gcount() != bytesToRead)
 		throw std::runtime_error("Failed to read ROM");
 }
 
