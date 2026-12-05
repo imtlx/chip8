@@ -113,8 +113,7 @@ void Frontend::executeFrame() {
 	try {
 		for (int i = 0; i < CYCLES_PER_FRAME; ++i) {
 			emulator_.cycle();
-			if (emulator_.shouldDraw() ||
-				emulator_.shouldQuit()) {
+			if (emulator_.shouldDraw()) {
 				break;
 			}
 		}
@@ -137,7 +136,7 @@ void Frontend::run() {
 	double lastTime = SDL_GetTicks();
 	double accumulator = 0.0;
 
-	while (running_ && !emulator_.shouldQuit()) {
+	while (running_) {
 		handleEvents();
 
 		const double now = SDL_GetTicks();

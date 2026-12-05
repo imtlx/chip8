@@ -27,7 +27,6 @@ void Chip8::reset() {
 	soundTimer_ = 0;
 	cycles_ = 0;
 	drawFlag_ = false;
-	quit_ = false;
 
 	waitingForKey_ = false;
 	waitKey_ = -1;
@@ -73,8 +72,6 @@ void Chip8::loadRom(const std::string& filename) {
 }
 
 void Chip8::cycle() {
-	if (quit_) return;
-
 	checkMemory(pc_, 2);
 
 	const std::uint16_t opcode =
@@ -354,6 +351,5 @@ const Chip8::Display& Chip8::getDisplay() const noexcept { return display_; }
 bool Chip8::shouldDraw() const noexcept { return drawFlag_; }
 void Chip8::clearDrawFlag() noexcept { drawFlag_ = false; }
 std::uint8_t Chip8::getSoundTimer() const noexcept { return soundTimer_; }
-bool Chip8::shouldQuit() const noexcept { return quit_; }
 
 } // namespace chip8

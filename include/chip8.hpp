@@ -37,7 +37,6 @@ public:
 	bool shouldDraw() const noexcept;
 	void clearDrawFlag() noexcept;
 	std::uint8_t getSoundTimer() const noexcept;
-	bool shouldQuit() const noexcept;
 
 private:
 	Memory memory_{};
@@ -54,8 +53,6 @@ private:
 	std::uint64_t cycles_ = 0;
 
 	bool drawFlag_ = false;
-	bool quit_ = false;
-
 	bool waitingForKey_ = false;
 	int waitKey_ = -1;
 
