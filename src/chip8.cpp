@@ -348,11 +348,6 @@ void Chip8::checkMemory(
 	}
 }
 
-std::uint8_t Chip8::fetchByte(std::uint16_t address) const {
-	checkMemory(address);
-	return memory_[address];
-}
-
 const Chip8::Display& Chip8::getDisplay() const noexcept { return display_; }
 bool Chip8::shouldDraw() const noexcept { return drawFlag_; }
 void Chip8::clearDrawFlag() noexcept { drawFlag_ = false; }
