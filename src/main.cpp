@@ -120,11 +120,9 @@ int main(int argc, char* argv[]) {
 		frontend.run();
 	} catch (const std::exception& e) {
 		std::cerr << "Error: " << e.what() << '\n';
-		SDL_Quit();
 		return 1;
 	}
 
-	SDL_Quit();
 	return 0;
 }
 
