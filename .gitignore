@@ -3,3 +3,5 @@ chip8
 *.o
 *.out
 .*.swp
+roms/*
+!roms/.gitkeep
