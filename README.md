@@ -37,6 +37,15 @@ CHIP-8       Keyboard
 A 0 B F      Z X C V
 ```
 
+## Compatibility
+Tested with [Timendus CHIP-8 Test Suite](https://github.com/Timendus/chip8-test-suite):
+- VF Reset : ON
+- Memory : ON
+- Display Wait : ON
+- Clipping : ON
+- Shifting : OFF
+- Jumping : OFF
+
 ## Requirements
 - C++17 compiler (`g++`)
 - SDL2
