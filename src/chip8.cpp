@@ -29,6 +29,9 @@ void Chip8::reset() {
 	drawFlag_ = false;
 	quit_ = false;
 
+	waitingForKey_ = false;
+	waitKey_ = -1;
+
 	std::copy(
 		FONTSET.begin(),
 		FONTSET.end(),
@@ -69,6 +72,8 @@ void Chip8::loadRom(const std::string& filename) {
 
 void Chip8::cycle() {
 	if (quit_) return;
+
+	checkMemory(pc_, 2);
 
 	const std::uint16_t opcode =
 		(static_cast<std::uint16_t>(memory_[pc_]) << 8) |
@@ -335,7 +340,7 @@ void Chip8::checkMemory(
 	std::uint32_t address,
 	std::size_t length
 ) const {
-	if (address >= MEMORY_SIZE ||
+	if (address > MEMORY_SIZE ||
 		length > MEMORY_SIZE - address) {
 		throw std::runtime_error(
 			"Memory access out of bounds"
